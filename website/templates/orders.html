@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}My Orders &mdash; VoltEdge Electronics{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>My Past Orders</h1>
+    <p class="subtitle">Track your order history, applied promo discounts, and payment receipts.</p>
+  </div>
+  <a class="btn btn-primary btn-sm" href="{{ url_for('index') }}">Shop More Products</a>
+</div>
+
+{% if orders %}
+  <div class="card table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Date</th>
+          <th>Items</th>
+          <th>Promo</th>
+          <th>Payment</th>
+          <th>Status</th>
+          <th class="text-right">Total</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+          <tr>
+            <td class="nowrap"><strong>#{{ o.order_id }}</strong></td>
+            <td class="nowrap">{{ o.order_date.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td class="nowrap">{{ o.item_count }}</td>
+            <td>
+              {% if o.promo_code %}
+                <span class="badge badge-info">{{ o.promo_code }} (-${{ '%.2f'|format(o.discount_amount) }})</span>
+              {% else %}
+                &mdash;
+              {% endif %}
+            </td>
+            <td>{{ (o.payment_method or 'N/A').replace('_', ' ').title() }}<br><span class="subtitle" style="font-size:0.75rem;">{{ o.payment_status or '' }}</span></td>
+            <td>
+              {% if o.status == 'CANCELLED' %}
+                <span class="badge badge-danger">{{ o.status }}</span>
+              {% elif o.status == 'PROCESSING' %}
+                <span class="badge badge-warning">{{ o.status }}</span>
+              {% elif o.status == 'SHIPPED' %}
+                <span class="badge badge-info">{{ o.status }}</span>
+              {% else %}
+                <span class="badge badge-success">{{ o.status }}</span>
+              {% endif %}
+            </td>
+            <td class="text-right nowrap"><strong>${{ '%.2f'|format(o.total_amount) }}</strong></td>
+            <td class="text-right nowrap">
+              <a class="btn btn-secondary btn-sm" href="{{ url_for('order_detail', order_id=o.order_id) }}">Receipt</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="card">
+    <p style="margin:0 0 12px;">You have not placed any orders yet.</p>
+    <a class="btn btn-primary" href="{{ url_for('index') }}">Browse Catalog</a>
+  </div>
+{% endif %}
+{% endblock %}

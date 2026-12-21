@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Sign Up &mdash; VoltEdge Electronics{% endblock %}
+
+{% block content %}
+<div style="max-width: 580px; margin: 16px auto;">
+  <div class="card">
+    <h1 style="margin-top:0;">Create Customer Account</h1>
+    <p class="subtitle" style="margin-bottom: 18px;">Sign up to shop electronics, manage your cart, apply promo codes, and track orders.</p>
+
+    <form method="post">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="full_name">Full Name *</label>
+          <input type="text" id="full_name" name="full_name" value="{{ form_data.full_name if form_data else '' }}" minlength="2" maxlength="120" required>
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address *</label>
+          <input type="email" id="email" name="email" value="{{ form_data.email if form_data else '' }}" maxlength="150" required>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="phone">Phone Number (Digits Only)</label>
+          <input type="tel" id="phone" name="phone" value="{{ form_data.phone if form_data else '' }}" inputmode="numeric" pattern="[0-9]+" maxlength="30" placeholder="01005550101" title="Phone number must contain digits only (0-9).">
+        </div>
+        <div class="form-group">
+          <label for="city">City</label>
+          <input type="text" id="city" name="city" value="{{ form_data.city if form_data else '' }}" maxlength="100" placeholder="Alexandria">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="address">Shipping Address</label>
+        <input type="text" id="address" name="address" value="{{ form_data.address if form_data else '' }}" maxlength="255" placeholder="Street, building, apartment">
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="password">Password *</label>
+          <input type="password" id="password" name="password" required minlength="6" maxlength="128">
+        </div>
+        <div class="form-group">
+          <label for="confirm_password">Confirm Password *</label>
+          <input type="password" id="confirm_password" name="confirm_password" required minlength="6" maxlength="128">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+    </form>
+
+    <p style="margin-top: 16px; text-align:center; font-size:0.9rem;">
+      Already have an account? <a href="{{ url_for('login') }}">Log in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

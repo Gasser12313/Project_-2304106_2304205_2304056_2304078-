@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard &mdash; VoltEdge Electronics{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Admin Operations Dashboard</h1>
+    <p class="subtitle">Manage products, track inventory &amp; supplier reorders, promo codes, and analytics reports.</p>
+  </div>
+  <div class="row-actions">
+    <a class="btn btn-primary btn-sm" href="{{ url_for('admin_product_new') }}">+ Add Product</a>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_reports') }}">View All Reports</a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Net Revenue</div>
+    <div class="kpi-value">${{ '%.2f'|format(sales_kpi.total_revenue) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Customer Orders</div>
+    <div class="kpi-value">{{ sales_kpi.total_orders }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Active Products</div>
+    <div class="kpi-value">{{ active_products }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Low / Out-of-Stock Alerts</div>
+    <div class="kpi-value" style="color: {% if low_stock_items %}var(--warning){% else %}var(--success){% endif %};">{{ low_stock_items|length }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Pending Supplier Orders</div>
+    <div class="kpi-value">{{ pending_pos|length }}</div>
+  </div>
+</div>
+
+<div class="split-2">
+  <div class="card">
+    <div class="card-header">
+      <h2 style="margin:0;">Low-Stock Products Needing Reorder</h2>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_stock') }}">Open Stock Manager</a>
+    </div>
+    {% if low_stock_items %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Supplier</th>
+              <th class="text-right">Stock</th>
+              <th class="text-right">Reorder At</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in low_stock_items %}
+              <tr>
+                <td><strong>{{ item.name }}</strong><br><span class="subtitle" style="font-size:0.78rem;">{{ item.sku }}</span></td>
+                <td>{{ item.supplier_name }}</td>
+                <td class="text-right">
+                  {% if item.stock_qty == 0 %}
+                    <span class="badge badge-danger">0 (Out)</span>
+                  {% else %}
+                    <span class="badge badge-warning">{{ item.stock_qty }}</span>
+                  {% endif %}
+                </td>
+                <td class="text-right">{{ item.reorder_level }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="margin:0; color:var(--success);">All active products are above their reorder threshold.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 style="margin:0;">Recent Customer Orders</h2>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_reports') }}">Sales Report</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Customer</th>
+            <th>Status</th>
+            <th class="text-right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in recent_orders %}
+            <tr>
+              <td><a href="{{ url_for('order_detail', order_id=o.order_id) }}"><strong>#{{ o.order_id }}</strong></a></td>
+              <td>{{ o.customer_name }}</td>
+              <td>
+                {% if o.status == 'CANCELLED' %}
+                  <span class="badge badge-danger">{{ o.status }}</span>
+                {% elif o.status == 'PROCESSING' %}
+                  <span class="badge badge-warning">{{ o.status }}</span>
+                {% elif o.status == 'SHIPPED' %}
+                  <span class="badge badge-info">{{ o.status }}</span>
+                {% else %}
+                  <span class="badge badge-success">{{ o.status }}</span>
+                {% endif %}
+              </td>
+              <td class="text-right">${{ '%.2f'|format(o.total_amount) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

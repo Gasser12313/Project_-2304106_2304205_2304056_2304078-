@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block title %}Admin Reports &mdash; VoltEdge Electronics{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Management Reports</h1>
+    <p class="subtitle">Live SQL analytical reports on sales, top customers, best sellers, pending supplier orders, and promo code usage.</p>
+  </div>
+  <button onclick="window.print()" class="btn btn-secondary btn-sm">Print Report</button>
+</div>
+
+<div class="admin-subnav">
+  <a href="#sales" class="active">1. Sales Report</a>
+  <a href="#customers">2. Top Customers</a>
+  <a href="#bestsellers">3. Best Sellers</a>
+  <a href="#supplier-orders">4. Pending Supplier Orders</a>
+  <a href="#promos">5. Promo Code Usage</a>
+</div>
+
+<div class="stack">
+  <!-- 1. SALES REPORT -->
+  <section id="sales" class="card stack">
+    <h2 style="margin:0;">1. Sales Performance Report</h2>
+    <div class="kpi-grid" style="margin-bottom:0;">
+      <div class="kpi-card">
+        <div class="kpi-label">Completed Orders</div>
+        <div class="kpi-value">{{ sales_summary.order_count }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Gross Sales</div>
+        <div class="kpi-value">${{ '%.2f'|format(sales_summary.gross_sales) }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Discounts Given</div>
+        <div class="kpi-value" style="color:var(--warning);">${{ '%.2f'|format(sales_summary.total_discounts) }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Net Revenue</div>
+        <div class="kpi-value" style="color:var(--success);">${{ '%.2f'|format(sales_summary.net_revenue) }}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Order Value</div>
+        <div class="kpi-value">${{ '%.2f'|format(sales_summary.avg_order_value) }}</div>
+      </div>
+    </div>
+
+    <div class="split-2">
+      <div class="table-wrap">
+        <h3>Sales by Date</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th class="text-right">Orders</th>
+              <th class="text-right">Gross</th>
+              <th class="text-right">Discounts</th>
+              <th class="text-right">Net Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in daily_sales %}
+              <tr>
+                <td>{{ d.sale_date }}</td>
+                <td class="text-right">{{ d.orders_count }}</td>
+                <td class="text-right">${{ '%.2f'|format(d.gross_sales) }}</td>
+                <td class="text-right">${{ '%.2f'|format(d.discounts) }}</td>
+                <td class="text-right"><strong>${{ '%.2f'|format(d.net_revenue) }}</strong></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <h3>Sales by Category</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th class="text-right">Units Sold</th>
+              <th class="text-right">Gross Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in category_sales %}
+              <tr>
+                <td><strong>{{ c.category_name }}</strong></td>
+                <td class="text-right">{{ c.units_sold }}</td>
+                <td class="text-right">${{ '%.2f'|format(c.revenue) }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. TOP CUSTOMERS -->
+  <section id="customers" class="card table-wrap">
+    <h2 style="margin-top:0;">2. Top Customers Report</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Customer</th>
+          <th>City</th>
+          <th class="text-right">Orders</th>
+          <th class="text-right">Saved</th>
+          <th class="text-right">Total Spent</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in top_customers %}
+          <tr>
+            <td class="nowrap">#{{ loop.index }}</td>
+            <td><strong>{{ c.full_name }}</strong><br><span class="subtitle" style="font-size:0.78rem;">{{ c.email }}</span></td>
+            <td class="nowrap">{{ c.city or '—' }}</td>
+            <td class="text-right nowrap">{{ c.total_orders }}</td>
+            <td class="text-right nowrap">${{ '%.2f'|format(c.total_saved) }}</td>
+            <td class="text-right nowrap"><strong>${{ '%.2f'|format(c.total_spent) }}</strong></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 3. BEST SELLERS -->
+  <section id="bestsellers" class="card table-wrap">
+    <h2 style="margin-top:0;">3. Best-Selling Products Report</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Product</th>
+          <th>Category</th>
+          <th class="text-right">Orders</th>
+          <th class="text-right">Units Sold</th>
+          <th class="text-right">Revenue</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in best_sellers %}
+          <tr>
+            <td class="nowrap">#{{ loop.index }}</td>
+            <td><strong>{{ b.name }}</strong><br><span class="subtitle" style="font-size:0.78rem;"><code>{{ b.sku }}</code> &middot; {{ b.brand }}</span></td>
+            <td>{{ b.category_name }}</td>
+            <td class="text-right nowrap">{{ b.order_count }}</td>
+            <td class="text-right nowrap"><strong>{{ b.total_units_sold }}</strong></td>
+            <td class="text-right nowrap">${{ '%.2f'|format(b.total_revenue) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 4. PENDING SUPPLIER ORDERS -->
+  <section id="supplier-orders" class="card table-wrap">
+    <div class="card-header">
+      <h2 style="margin:0;">4. Pending Supplier Orders Report</h2>
+      <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_supplier_orders') }}">Manage &amp; Confirm Arrivals</a>
+    </div>
+    {% if pending_supplier_orders %}
+      <table>
+        <thead>
+          <tr>
+            <th>PO #</th>
+            <th>Supplier</th>
+            <th>Contact</th>
+            <th>Ordered By</th>
+            <th>Expected Date</th>
+            <th class="text-right">Units</th>
+            <th class="text-right">Estimated Cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for po in pending_supplier_orders %}
+            <tr>
+              <td><strong>#{{ po.supplier_order_id }}</strong></td>
+              <td>{{ po.supplier_name }}</td>
+              <td>{{ po.contact_name or 'N/A' }} ({{ po.supplier_phone }})</td>
+              <td>{{ po.ordered_by_admin }}</td>
+              <td>{{ po.expected_date or '—' }}</td>
+              <td class="text-right">{{ po.total_units }}</td>
+              <td class="text-right"><strong>${{ '%.2f'|format(po.total_cost) }}</strong></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p style="margin:0; color:var(--success);">No pending supplier orders.</p>
+    {% endif %}
+  </section>
+
+  <!-- 5. PROMO CODE USAGE -->
+  <section id="promos" class="card table-wrap">
+    <h2 style="margin-top:0;">5. Promo Code Usage Report</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Discount</th>
+          <th class="text-right">Used / Max</th>
+          <th class="text-right">Orders</th>
+          <th class="text-right">Total Discount Granted</th>
+          <th class="text-right">Attributed Revenue</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in promo_usage %}
+          <tr>
+            <td><code><strong>{{ p.code }}</strong></code></td>
+            <td>
+              {% if p.discount_type == 'PERCENT' %}
+                {{ '%.0f'|format(p.discount_value) }}%
+              {% else %}
+                ${{ '%.2f'|format(p.discount_value) }}
+              {% endif %}
+            </td>
+            <td class="text-right">{{ p.current_uses }} / {{ p.max_uses if p.max_uses else '&infin;'|safe }}</td>
+            <td class="text-right">{{ p.orders_count }}</td>
+            <td class="text-right">${{ '%.2f'|format(p.total_discount_granted) }}</td>
+            <td class="text-right"><strong>${{ '%.2f'|format(p.revenue_generated) }}</strong></td>
+            <td>
+              {% if not p.is_active %}
+                <span class="badge badge-muted">Inactive</span>
+              {% elif p.valid_until < current_dt %}
+                <span class="badge badge-danger">Expired</span>
+              {% elif p.max_uses and p.current_uses >= p.max_uses %}
+                <span class="badge badge-warning">Limit Reached</span>
+              {% elif p.valid_from > current_dt %}
+                <span class="badge badge-info">Scheduled</span>
+              {% else %}
+                <span class="badge badge-success">Active</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Promo Codes &mdash; VoltEdge Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Promo Code Management</h1>
+    <p class="subtitle">Create and manage customer discount codes with database-enforced usage limits and date windows.</p>
+  </div>
+</div>
+
+<div class="stack">
+  <div class="card table-wrap">
+    <h2 style="margin-top:0;">Existing Promo Codes</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Discount</th>
+          <th class="text-right">Min Order</th>
+          <th class="text-right">Uses</th>
+          <th>Validity</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in promos %}
+          <tr>
+            <td><strong><code>{{ p.code }}</code></strong></td>
+            <td class="nowrap">
+              {% if p.discount_type == 'PERCENT' %}
+                {{ '%.0f'|format(p.discount_value) }}% OFF
+              {% else %}
+                ${{ '%.2f'|format(p.discount_value) }} OFF
+              {% endif %}
+            </td>
+            <td class="text-right nowrap">${{ '%.2f'|format(p.min_order_amount) }}</td>
+            <td class="text-right nowrap">{{ p.current_uses }} / {{ p.max_uses if p.max_uses else '&infin;'|safe }}</td>
+            <td class="nowrap" style="font-size:0.8rem;">
+              {{ p.valid_from.strftime('%Y-%m-%d') }} &rarr; {{ p.valid_until.strftime('%Y-%m-%d') }}
+            </td>
+            <td>
+              {% if not p.is_active %}
+                <span class="badge badge-muted">Inactive</span>
+              {% elif p.valid_until < current_dt %}
+                <span class="badge badge-danger">Expired</span>
+              {% elif p.max_uses and p.current_uses >= p.max_uses %}
+                <span class="badge badge-warning">Limit Reached</span>
+              {% elif p.valid_from > current_dt %}
+                <span class="badge badge-info">Scheduled</span>
+              {% else %}
+                <span class="badge badge-success">Active</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="row-actions">
+                <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_edit_promo', promo_code_id=p.promo_code_id) }}">Edit</a>
+                <form method="post" action="{{ url_for('admin_toggle_promo', promo_code_id=p.promo_code_id) }}">
+                  <button type="submit" class="btn btn-secondary btn-sm">{{ 'Disable' if p.is_active else 'Enable' }}</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Create Promo Code</h2>
+    <form method="post">
+      <div class="form-grid-3">
+        <div class="form-group">
+          <label for="code">Promo Code *</label>
+          <input type="text" id="code" name="code" value="{{ form_draft.code if form_draft else '' }}" minlength="2" maxlength="40" pattern="[A-Za-z0-9_-]{2,40}" title="2-40 characters: letters, numbers, hyphens, or underscores (no spaces)." required placeholder="e.g. TECH20">
+        </div>
+        <div class="form-group">
+          <label for="description">Description</label>
+          <input type="text" id="description" name="description" value="{{ form_draft.description if form_draft else '' }}" maxlength="255" placeholder="20% off electronics orders">
+        </div>
+        <div class="form-group">
+          <label for="is_active">Status</label>
+          <select id="is_active" name="is_active">
+            <option value="1" {% if not form_draft or form_draft.is_active == '1' %}selected{% endif %}>Active</option>
+            <option value="0" {% if form_draft and form_draft.is_active == '0' %}selected{% endif %}>Inactive</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid-3">
+        <div class="form-group">
+          <label for="discount_type">Discount Type *</label>
+          <select id="discount_type" name="discount_type">
+            <option value="PERCENT" {% if not form_draft or form_draft.discount_type == 'PERCENT' %}selected{% endif %}>Percent (%)</option>
+            <option value="FIXED" {% if form_draft and form_draft.discount_type == 'FIXED' %}selected{% endif %}>Fixed Amount ($)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="discount_value">Discount Value *</label>
+          <input type="number" id="discount_value" name="discount_value" step="0.01" min="0.01" max="99999999.99" value="{{ form_draft.discount_value if form_draft else '' }}" required>
+        </div>
+        <div class="form-group">
+          <label for="min_order_amount">Min Order ($) *</label>
+          <input type="number" id="min_order_amount" name="min_order_amount" step="0.01" min="0" max="99999999.99" value="{{ form_draft.min_order_amount if form_draft else '0.00' }}" required>
+        </div>
+      </div>
+      <div class="form-grid-3">
+        <div class="form-group">
+          <label for="max_uses">Max Uses (blank = unlimited)</label>
+          <input type="number" id="max_uses" name="max_uses" min="1" value="{{ form_draft.max_uses if form_draft else '' }}">
+        </div>
+        <div class="form-group">
+          <label for="valid_from">Valid From *</label>
+          <input type="datetime-local" id="valid_from" name="valid_from" value="{{ form_draft.valid_from if form_draft else now_str }}" required>
+        </div>
+        <div class="form-group">
+          <label for="valid_until">Valid Until *</label>
+          <input type="datetime-local" id="valid_until" name="valid_until" value="{{ form_draft.valid_until if form_draft else '' }}" required>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Create Promo Code</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

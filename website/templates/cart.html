@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart &mdash; VoltEdge Electronics{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Shopping Cart</h1>
+    <p class="subtitle">Review your selected items and update quantities before proceeding to checkout.</p>
+  </div>
+  {% if items %}
+    <form method="post" action="{{ url_for('clear_cart') }}">
+      <button type="submit" class="btn btn-secondary btn-sm">Clear Cart</button>
+    </form>
+  {% endif %}
+</div>
+
+{% if items %}
+  <div class="split-2">
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Unit Price</th>
+            <th>Quantity</th>
+            <th class="text-right">Line Total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td>
+                <strong><a href="{{ url_for('product_detail', product_id=item.product_id) }}">{{ item.name }}</a></strong>
+                {% if not item.is_active %}
+                  <span class="badge badge-danger">Unavailable</span>
+                {% elif item.stock_qty == 0 %}
+                  <span class="badge badge-danger">Out of Stock</span>
+                {% elif item.quantity > item.stock_qty %}
+                  <span class="badge badge-warning">Only {{ item.stock_qty }} left</span>
+                {% endif %}
+                <br>
+                <span class="subtitle" style="font-size:0.8rem;">{{ item.sku }} &middot; In stock: {{ item.stock_qty }}</span>
+              </td>
+              <td>${{ '%.2f'|format(item.unit_price) }}</td>
+              <td>
+                {% if item.is_active and item.stock_qty > 0 %}
+                  <form method="post" action="{{ url_for('update_cart') }}" class="row-actions">
+                    <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
+                    <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ [item.stock_qty, 1]|max }}" required style="width: 78px;">
+                    <button type="submit" name="action" value="update" class="btn btn-secondary btn-sm">Update</button>
+                  </form>
+                {% else %}
+                  <span class="subtitle" style="font-size:0.82rem;">Please remove item</span>
+                {% endif %}
+              </td>
+              <td class="text-right"><strong>${{ '%.2f'|format(item.line_total) }}</strong></td>
+              <td class="text-right">
+                <form method="post" action="{{ url_for('update_cart') }}">
+                  <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}">
+                  <button type="submit" name="action" value="remove" class="btn btn-danger btn-sm">Remove</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card stack">
+      <h2 style="margin:0;">Order Summary</h2>
+      <div style="display:flex; justify-content:space-between; font-size:1.05rem;">
+        <span>Subtotal ({{ cart_count }} items)</span>
+        <strong>${{ '%.2f'|format(subtotal) }}</strong>
+      </div>
+      <p class="subtitle" style="margin:0;">Promo codes and payment method can be applied at checkout.</p>
+      <a class="btn btn-primary" href="{{ url_for('checkout') }}">Proceed to Checkout</a>
+      <a class="btn btn-secondary" href="{{ url_for('index') }}">Continue Shopping</a>
+    </div>
+  </div>
+{% else %}
+  <div class="card">
+    <p style="margin:0 0 14px;">Your shopping cart is currently empty.</p>
+    <a class="btn btn-primary" href="{{ url_for('index') }}">Browse Electronics Catalog</a>
+  </div>
+{% endif %}
+{% endblock %}

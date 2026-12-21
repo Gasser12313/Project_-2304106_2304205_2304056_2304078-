@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Log In &mdash; VoltEdge Electronics{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px; margin: 20px auto;">
+  <div class="card">
+    <h1 style="margin-top:0;">Log In</h1>
+    <p class="subtitle" style="margin-bottom: 18px;">Access your VoltEdge Electronics customer or admin account.</p>
+
+    <form method="post">
+      {% if next_url %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+      {% endif %}
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" value="{{ email_input or '' }}" required placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required placeholder="Enter password">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Log In</button>
+    </form>
+
+    <p style="margin-top: 16px; text-align:center; font-size:0.9rem;">
+      New customer? <a href="{{ url_for('register') }}">Create an account</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

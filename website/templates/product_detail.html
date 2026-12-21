@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} &mdash; VoltEdge Electronics{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('index') }}">&larr; Back to Catalog</a></p>
+
+<div class="card split-2">
+  <div style="text-align:center; background: var(--surface-alt); border-radius: 12px; padding: 28px;">
+    <img src="{{ product.image_url or '/static/img/products/laptop.svg' }}" alt="{{ product.name }}" style="max-width: 280px; width: 100%;">
+  </div>
+
+  <div class="stack">
+    <div>
+      <div class="row-actions" style="margin-bottom: 8px;">
+        <span class="badge badge-info">{{ product.category_name }}</span>
+        <span class="badge badge-muted">SKU: {{ product.sku }}</span>
+        {% if not product.is_active %}
+          <span class="badge badge-muted">Inactive (Hidden)</span>
+        {% endif %}
+        {% if product.availability_status == 'IN_STOCK' %}
+          <span class="badge badge-success">In Stock ({{ product.stock_qty }} available)</span>
+        {% elif product.availability_status == 'LOW_STOCK' %}
+          <span class="badge badge-warning">Low Stock (Only {{ product.stock_qty }} left)</span>
+        {% else %}
+          <span class="badge badge-danger">Out of Stock</span>
+        {% endif %}
+      </div>
+      <h1 style="margin: 4px 0;">{{ product.name }}</h1>
+      <p class="subtitle">Brand: <strong>{{ product.brand }}</strong></p>
+    </div>
+
+    <div class="price" style="font-size: 1.9rem;">${{ '%.2f'|format(product.unit_price) }}</div>
+    <p style="margin:0;">{{ product.description or 'No additional description provided.' }}</p>
+
+    {% if nav_user and nav_user.role == 'ADMIN' %}
+      <div class="demo-box">
+        <strong>Admin Inventory Info:</strong><br>
+        Supplier: {{ product.supplier_name }} &middot;
+        Cost Price: ${{ '%.2f'|format(product.cost_price) }} &middot;
+        Stock: {{ product.stock_qty }} (Reorder Level: {{ product.reorder_level }})
+      </div>
+      <div class="row-actions">
+        <a class="btn btn-primary" href="{{ url_for('admin_product_edit', product_id=product.product_id) }}">Edit Product</a>
+        <a class="btn btn-secondary" href="{{ url_for('admin_stock') }}">Manage Stock / Reorder</a>
+      </div>
+    {% elif product.stock_qty > 0 and product.is_active %}
+      {% if nav_user %}
+        <form method="post" action="{{ url_for('add_to_cart') }}" class="row-actions">
+          <input type="hidden" name="product_id" value="{{ product.product_id }}">
+          <input type="hidden" name="next" value="{{ url_for('view_cart') }}">
+          <div style="width: 110px;">
+            <label for="quantity">Quantity</label>
+            <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product.stock_qty }}">
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top: 20px;">Add to Cart</button>
+        </form>
+      {% else %}
+        <a class="btn btn-primary" href="{{ url_for('login', next=request.path) }}">Log In to Add to Cart</a>
+      {% endif %}
+    {% else %}
+      <button class="btn btn-secondary" disabled>Unavailable / Out of Stock</button>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

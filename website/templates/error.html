@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} &mdash; VoltEdge Electronics{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ code }}</h1>
+    <p class="subtitle">{{ message }}</p>
+  </div>
+  <a class="btn btn-primary btn-sm" href="{{ url_for('index') }}">Back to the store</a>
+</div>
+{% endblock %}

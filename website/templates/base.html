@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}VoltEdge Electronics{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark">V</span>
+        <span>VoltEdge Electronics</span>
+      </a>
+
+      <nav class="nav-links">
+        <a class="nav-link" href="{{ url_for('index') }}">Catalog</a>
+
+        {% if nav_user %}
+          {% if nav_user.role == 'CUSTOMER' %}
+            <a class="nav-link nav-pill" href="{{ url_for('view_cart') }}">
+              Cart
+              <span class="count-chip">{{ cart_count }}</span>
+            </a>
+            <a class="nav-link" href="{{ url_for('my_orders') }}">My Orders</a>
+            <a class="nav-link" href="{{ url_for('account') }}">Account ({{ (nav_user.full_name.split() or [nav_user.full_name])[0] }})</a>
+          {% else %}
+            <a class="nav-link" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a class="nav-link" href="{{ url_for('admin_products') }}">Products</a>
+            <a class="nav-link nav-pill" href="{{ url_for('admin_stock') }}">
+              Stock
+              {% if low_stock_alert_count > 0 %}
+                <span class="count-chip warn">{{ low_stock_alert_count }}</span>
+              {% endif %}
+            </a>
+            <a class="nav-link" href="{{ url_for('admin_supplier_orders') }}">Supplier Orders</a>
+            <a class="nav-link" href="{{ url_for('admin_promos') }}">Promos</a>
+            <a class="nav-link" href="{{ url_for('admin_reports') }}">Reports</a>
+            <a class="nav-link" href="{{ url_for('account') }}">Profile</a>
+          {% endif %}
+          <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+          <a class="nav-link" href="{{ url_for('login') }}">Log In</a>
+          <a class="nav-link" href="{{ url_for('register') }}">Sign Up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <span>VoltEdge Electronics &mdash; E-Commerce Order Processing System</span>
+    </div>
+  </footer>
+</body>
+</html>

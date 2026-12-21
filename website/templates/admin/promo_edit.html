@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Edit Promo {{ promo.code }} &mdash; VoltEdge Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Edit Promo Code: <code>{{ promo.code }}</code></h1>
+    <p class="subtitle">Current recorded uses: {{ promo.current_uses }}</p>
+  </div>
+  <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_promos') }}">&larr; Back to Promo Codes</a>
+</div>
+
+<div class="card" style="max-width: 680px;">
+  <form method="post">
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label for="code">Promo Code *</label>
+        <input type="text" id="code" name="code" value="{{ form_values.code }}" minlength="2" maxlength="40" pattern="[A-Za-z0-9_-]{2,40}" title="2-40 characters: letters, numbers, hyphens, or underscores (no spaces)." required>
+      </div>
+      <div class="form-group">
+        <label for="is_active">Status</label>
+        <select id="is_active" name="is_active">
+          <option value="1" {% if form_values.is_active == '1' %}selected{% endif %}>Active</option>
+          <option value="0" {% if form_values.is_active == '0' %}selected{% endif %}>Inactive</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <input type="text" id="description" name="description" value="{{ form_values.description }}" maxlength="255">
+    </div>
+
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label for="discount_type">Discount Type</label>
+        <select id="discount_type" name="discount_type">
+          <option value="PERCENT" {% if form_values.discount_type == 'PERCENT' %}selected{% endif %}>Percent (%)</option>
+          <option value="FIXED" {% if form_values.discount_type == 'FIXED' %}selected{% endif %}>Fixed ($)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="discount_value">Discount Value</label>
+        <input type="number" id="discount_value" name="discount_value" step="0.01" min="0.01" max="99999999.99" value="{{ form_values.discount_value }}" required>
+      </div>
+    </div>
+
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label for="min_order_amount">Min Order Amount ($)</label>
+        <input type="number" id="min_order_amount" name="min_order_amount" step="0.01" min="0" max="99999999.99" value="{{ form_values.min_order_amount }}" required>
+      </div>
+      <div class="form-group">
+        <label for="max_uses">Max Uses (blank = unlimited)</label>
+        <input type="number" id="max_uses" name="max_uses" min="{{ promo.current_uses if promo.current_uses > 0 else 1 }}" value="{{ form_values.max_uses }}">
+      </div>
+    </div>
+
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label for="valid_from">Valid From</label>
+        <input type="datetime-local" id="valid_from" name="valid_from" value="{{ form_values.valid_from }}" required>
+      </div>
+      <div class="form-group">
+        <label for="valid_until">Valid Until</label>
+        <input type="datetime-local" id="valid_until" name="valid_until" value="{{ form_values.valid_until }}" required>
+      </div>
+    </div>
+
+    <div class="row-actions">
+      <button type="submit" class="btn btn-primary">Save Promo Changes</button>
+      <a class="btn btn-secondary" href="{{ url_for('admin_promos') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

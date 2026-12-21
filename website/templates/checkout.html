@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Checkout &mdash; VoltEdge Electronics{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Checkout &amp; Payment</h1>
+    <p class="subtitle">Enter your shipping details, choose a payment method, and optionally apply a promo code.</p>
+  </div>
+  <a class="btn btn-secondary btn-sm" href="{{ url_for('view_cart') }}">&larr; Back to Cart</a>
+</div>
+
+<form method="post" class="split-2">
+  <div class="card stack">
+    <h2 style="margin:0;">1. Shipping &amp; Payment Details</h2>
+
+    <div class="form-group">
+      <label for="shipping_address">Shipping Address *</label>
+      <input type="text" id="shipping_address" name="shipping_address" value="{{ shipping_address }}" required placeholder="Street, building, apartment">
+    </div>
+
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label for="shipping_city">City *</label>
+        <input type="text" id="shipping_city" name="shipping_city" value="{{ shipping_city }}" required placeholder="Alexandria">
+      </div>
+      <div class="form-group">
+        <label for="payment_method">Payment Method *</label>
+        <select id="payment_method" name="payment_method">
+          <option value="CREDIT_CARD" {% if payment_method == 'CREDIT_CARD' %}selected{% endif %}>Credit Card</option>
+          <option value="DEBIT_CARD" {% if payment_method == 'DEBIT_CARD' %}selected{% endif %}>Debit Card</option>
+          <option value="WALLET" {% if payment_method == 'WALLET' %}selected{% endif %}>Digital Wallet</option>
+          <option value="CASH_ON_DELIVERY" {% if payment_method == 'CASH_ON_DELIVERY' %}selected{% endif %}>Cash on Delivery</option>
+        </select>
+      </div>
+    </div>
+
+    <hr style="border:none; border-top:1px solid var(--border); margin: 4px 0;">
+
+    <h2 style="margin:0;">2. Promo Code (Optional)</h2>
+    <div class="row-actions" style="align-items:end;">
+      <div class="form-group" style="flex:1; margin-bottom:0;">
+        <label for="promo_code">Enter Promo Code</label>
+        <input type="text" id="promo_code" name="promo_code" value="{{ promo_input }}" placeholder="e.g. VOLT10, SAVE50, WELCOME15">
+      </div>
+      <button type="submit" name="action" value="apply_promo" class="btn btn-secondary" formnovalidate>Apply Promo</button>
+    </div>
+
+    {% if promo %}
+      <div class="alert alert-success">
+        Promo <strong>{{ promo.code }}</strong> active: {{ promo.description or '' }}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card stack">
+    <h2 style="margin:0;">Order Summary</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th class="text-right">Qty</th>
+          <th class="text-right">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>{{ item.name }}</td>
+            <td class="text-right">{{ item.quantity }}</td>
+            <td class="text-right">${{ '%.2f'|format(item.line_total) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="stack" style="gap: 8px; padding-top: 8px; border-top: 1px solid var(--border);">
+      <div style="display:flex; justify-content:space-between;">
+        <span>Subtotal</span>
+        <strong>${{ '%.2f'|format(subtotal) }}</strong>
+      </div>
+      <div style="display:flex; justify-content:space-between; color: var(--success);">
+        <span>Discount {% if promo %}({{ promo.code }}){% endif %}</span>
+        <strong>-${{ '%.2f'|format(discount) }}</strong>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size: 1.25rem; padding-top: 8px; border-top: 1px solid var(--border);">
+        <span>Total Payable</span>
+        <strong>${{ '%.2f'|format(total) }}</strong>
+      </div>
+    </div>
+
+    <button type="submit" name="action" value="place_order" class="btn btn-primary" style="width:100%;">
+      Place Order &amp; Pay ${{ '%.2f'|format(total) }}
+    </button>
+  </div>
+</form>
+{% endblock %}

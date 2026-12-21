@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Catalog & Search &mdash; VoltEdge Electronics{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Next-Gen Electronics, Real-Time Inventory</h1>
+    <p>Browse laptops, smartphones, audio gear, gaming peripherals, monitors, and power accessories backed by live MySQL stock tracking and atomic checkout.</p>
+  </div>
+  {% if not nav_user %}
+    <div class="row-actions">
+      <a class="btn btn-primary" href="{{ url_for('register') }}">Create Account</a>
+      <a class="btn btn-secondary" href="{{ url_for('login') }}">Log In</a>
+    </div>
+  {% endif %}
+</section>
+
+<form class="filter-bar" method="get" action="{{ url_for('index') }}">
+  <div class="form-group">
+    <label for="q">Search Products</label>
+    <input type="text" id="q" name="q" value="{{ q }}" placeholder="Search name, brand, or SKU...">
+  </div>
+  <div class="form-group">
+    <label for="category_id">Category</label>
+    <select id="category_id" name="category_id">
+      <option value="">All Categories</option>
+      {% for c in categories %}
+        <option value="{{ c.category_id }}" {% if category_id == c.category_id|string %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="availability">Availability</label>
+    <select id="availability" name="availability">
+      <option value="all" {% if availability == 'all' %}selected{% endif %}>All</option>
+      <option value="available" {% if availability == 'available' %}selected{% endif %}>Available Only</option>
+      <option value="in_stock" {% if availability == 'in_stock' %}selected{% endif %}>In Stock</option>
+      <option value="low_stock" {% if availability == 'low_stock' %}selected{% endif %}>Low Stock</option>
+      <option value="out_of_stock" {% if availability == 'out_of_stock' %}selected{% endif %}>Out of Stock</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="sort">Sort By</label>
+    <select id="sort" name="sort">
+      <option value="featured" {% if sort == 'featured' %}selected{% endif %}>Featured</option>
+      <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+      <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+      <option value="name" {% if sort == 'name' %}selected{% endif %}>Name (A-Z)</option>
+    </select>
+  </div>
+  <div class="row-actions">
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if q or category_id or availability != 'all' or sort != 'featured' %}
+      <a class="btn btn-secondary" href="{{ url_for('index') }}">Reset</a>
+    {% endif %}
+  </div>
+</form>
+
+<div class="page-header">
+  <div>
+    <h1>Product Catalog</h1>
+    <p class="subtitle">Showing {{ products|length }} electronics product{{ 's' if products|length != 1 else '' }}</p>
+  </div>
+</div>
+
+{% if products %}
+  <div class="product-grid">
+    {% for p in products %}
+      <article class="product-card">
+        <div>
+          <a href="{{ url_for('product_detail', product_id=p.product_id) }}">
+            <img class="product-thumb" src="{{ p.image_url or '/static/img/products/laptop.svg' }}" alt="{{ p.name }}">
+          </a>
+          <div class="product-meta">
+            <span>{{ p.category_name }}</span>
+            <span>{{ p.sku }}</span>
+          </div>
+          <h2 class="product-title">
+            <a href="{{ url_for('product_detail', product_id=p.product_id) }}">{{ p.name }}</a>
+          </h2>
+          <p class="product-desc">{{ p.brand }}{% if p.description %} &mdash; {{ p.description }}{% endif %}</p>
+        </div>
+
+        <div>
+          <div class="product-price-row">
+            <span class="price">${{ '%.2f'|format(p.unit_price) }}</span>
+            {% if p.availability_status == 'IN_STOCK' %}
+              <span class="badge badge-success">In Stock ({{ p.stock_qty }})</span>
+            {% elif p.availability_status == 'LOW_STOCK' %}
+              <span class="badge badge-warning">Low Stock ({{ p.stock_qty }})</span>
+            {% else %}
+              <span class="badge badge-danger">Out of Stock</span>
+            {% endif %}
+          </div>
+
+          <div style="margin-top: 12px;">
+            {% if nav_user and nav_user.role == 'ADMIN' %}
+              <div class="row-actions">
+                <a class="btn btn-secondary btn-sm" href="{{ url_for('admin_product_edit', product_id=p.product_id) }}">Edit Product</a>
+                <a class="btn btn-primary btn-sm" href="{{ url_for('product_detail', product_id=p.product_id) }}">Details</a>
+              </div>
+            {% elif p.stock_qty > 0 %}
+              {% if nav_user %}
+                <form method="post" action="{{ url_for('add_to_cart') }}" class="row-actions">
+                  <input type="hidden" name="product_id" value="{{ p.product_id }}">
+                  <input type="hidden" name="quantity" value="1">
+                  <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') or '/' }}">
+                  <button type="submit" class="btn btn-primary btn-sm" style="flex:1;">Add to Cart</button>
+                  <a class="btn btn-secondary btn-sm" href="{{ url_for('product_detail', product_id=p.product_id) }}">View</a>
+                </form>
+              {% else %}
+                <div class="row-actions">
+                  <a class="btn btn-primary btn-sm" style="flex:1;" href="{{ url_for('login', next=url_for('product_detail', product_id=p.product_id)) }}">Log In to Buy</a>
+                  <a class="btn btn-secondary btn-sm" href="{{ url_for('product_detail', product_id=p.product_id) }}">View</a>
+                </div>
+              {% endif %}
+            {% else %}
+              <button class="btn btn-secondary btn-sm" style="width:100%;" disabled>Currently Out of Stock</button>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">
+    <p style="margin:0;">No products matched your search criteria. <a href="{{ url_for('index') }}">Clear filters</a> to view all products.</p>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Supplier Orders &mdash; VoltEdge Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Supplier Orders &amp; Arrival Confirmation</h1>
+    <p class="subtitle">Confirming a pending supplier order automatically updates product stock upon arrival.</p>
+  </div>
+  <a class="btn btn-primary btn-sm" href="{{ url_for('admin_stock') }}">Create New Reorder</a>
+</div>
+
+<div class="stack">
+  {% for po in orders %}
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 style="margin:0;">Supplier Order #{{ po.supplier_order_id }} &mdash; {{ po.supplier_name }}</h2>
+          <p class="subtitle" style="margin:4px 0 0;">
+            Ordered {{ po.order_date.strftime('%Y-%m-%d %H:%M') }} by {{ po.admin_name }}
+            {% if po.expected_date %} &middot; Expected: {{ po.expected_date }}{% endif %}
+            {% if po.received_at %} &middot; Received: {{ po.received_at.strftime('%Y-%m-%d %H:%M') }}{% endif %}
+          </p>
+          {% if po.notes %}
+            <p class="subtitle" style="margin:2px 0 0;">Note: {{ po.notes }}</p>
+          {% endif %}
+        </div>
+        <div class="row-actions">
+          {% if po.status == 'PENDING' %}
+            <span class="badge badge-warning">PENDING</span>
+            <form method="post" action="{{ url_for('admin_confirm_supplier_order', supplier_order_id=po.supplier_order_id) }}">
+              <button type="submit" class="btn btn-success btn-sm">Confirm Arrival (Update Stock)</button>
+            </form>
+            <form method="post" action="{{ url_for('admin_cancel_supplier_order', supplier_order_id=po.supplier_order_id) }}">
+              <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+            </form>
+          {% elif po.status == 'RECEIVED' %}
+            <span class="badge badge-success">RECEIVED</span>
+          {% else %}
+            <span class="badge badge-muted">CANCELLED</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Product</th>
+              <th class="text-right">Current Store Stock</th>
+              <th class="text-right">Ordered Qty</th>
+              <th class="text-right">Unit Cost</th>
+              <th class="text-right">Line Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items_by_po.get(po.supplier_order_id, []) %}
+              <tr>
+                <td><code>{{ item.sku }}</code></td>
+                <td><strong>{{ item.product_name }}</strong></td>
+                <td class="text-right">{{ item.stock_qty }}</td>
+                <td class="text-right">+{{ item.quantity }}</td>
+                <td class="text-right">${{ '%.2f'|format(item.unit_cost) }}</td>
+                <td class="text-right"><strong>${{ '%.2f'|format(item.quantity * item.unit_cost) }}</strong></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th colspan="3" class="text-right">Order Totals</th>
+              <th class="text-right">{{ po.total_units }} units</th>
+              <th></th>
+              <th class="text-right">${{ '%.2f'|format(po.total_cost) }}</th>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="card">No supplier orders recorded yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}
